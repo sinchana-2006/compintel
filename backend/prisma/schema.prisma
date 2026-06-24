@@ -1,0 +1,52 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  password  String
+  name      String
+  createdAt DateTime @default(now())
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  slug      String   @unique
+  createdAt DateTime @default(now())
+
+  compensationEntries CompensationEntry[]
+
+  @@unique([name])
+}
+
+model CompensationEntry {
+  id                    String   @id @default(cuid())
+  companyId             String
+  company               Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
+
+  role                  String
+  level                 String
+  location              String
+  compensationStructure String
+
+  baseSalary            Int
+  bonus                 Int      @default(0)
+  stock                 Int      @default(0)
+  totalComp             Int
+  currency              String   @default("USD")
+  source                String   @default("levels.fyi")
+  createdAt             DateTime @default(now())
+
+  @@unique([companyId, role, level, location, compensationStructure, baseSalary, bonus, stock])
+  @@index([level])
+  @@index([location])
+  @@index([role])
+  @@index([totalComp])
+}
